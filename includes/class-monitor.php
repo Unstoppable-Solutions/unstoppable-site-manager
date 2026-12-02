@@ -56,7 +56,8 @@ final class USMD_Monitor {
 	public static function schedules( $s ) {
 		$s['usmd_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Every five minutes (Unstoppable Site Manager uptime checks)', 'unstoppable-site-manager' ),
+			// Other plugins can ask for cron schedules before init; translating then makes WordPress 6.7+ log a notice.
+			'display'  => did_action( 'init' ) ? __( 'Every five minutes (Unstoppable Site Manager uptime checks)', 'unstoppable-site-manager' ) : 'Every five minutes (Unstoppable Site Manager uptime checks)',
 		);
 		return $s;
 	}
