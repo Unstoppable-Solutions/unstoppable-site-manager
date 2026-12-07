@@ -42,6 +42,8 @@ final class USMD_Monitor {
 	const RETRY_BATCH = 3;                  // A failed site is checked again, a few at a time...
 	const RETRY_WAIT  = 30;                 // ...with a longer timeout.
 	const FAILS       = 2;                  // Failed runs in a row before a site can count as down.
+	const DOWN_SLOW   = HOUR_IN_SECONDS;    // Down this long: check less often...
+	const DOWN_EVERY  = 15 * MINUTE_IN_SECONDS; // ...every 15 minutes, until it answers.
 	const SSL_STEPS   = array( 14, 7, 3, 1, 0 );
 	const DOM_STEPS   = array( 30, 14, 7, 1, 0 );
 	const SSL_PER_RUN = 25;
@@ -147,7 +149,7 @@ final class USMD_Monitor {
 		$agent  = 'Mozilla/5.0 (compatible; UnstoppableSiteManager-Uptime/' . USMD_VERSION . '; +' . home_url( '/' ) . ')';
 		$bundle = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
 		$hooks_cls = class_exists( '\WpOrg\Requests\Hooks' ) ? '\WpOrg\Requests\Hooks' : 'Requests_Hooks';
-		foreach ( array_chunk( $sites, max( 1, (int) $batch ) ) as $chunk ) {
+		foreach ( self::batches( $sites, $batch ) as $chunk ) {
 			$reqs  = array();
 			$times = array();
 			foreach ( $chunk as $site ) {
@@ -204,6 +206,57 @@ final class USMD_Monitor {
 		return $out;
 	}
 
+	/**
+	 * Split sites into batches of at most $size where no two sites share a server (IP address),
+	 * so a server hosting several client sites gets one check at a time, never a burst.
+	 * Sites whose address can't be resolved are kept apart too (treated as their own server).
+	 *
+	 * @return object[][]
+	 */
+	public static function batches( array $sites, $size = self::BATCH ) {
+		$size    = max( 1, (int) $size );
+		$by_host = array();
+		foreach ( $sites as $site ) {
+			$by_host[ self::server_of( $site ) ][] = $site;
+		}
+		$out = array();
+		while ( $by_host ) {
+			$batch = array();
+			foreach ( array_keys( $by_host ) as $h ) {
+				$batch[] = array_shift( $by_host[ $h ] );
+				if ( ! $by_host[ $h ] ) {
+					unset( $by_host[ $h ] );
+				}
+				if ( count( $batch ) >= $size ) {
+					break;
+				}
+			}
+			$out[] = $batch;
+		}
+		return $out;
+	}
+
+	/** The server (IP address) a site is on, looked up at most once a day. */
+	private static function server_of( $site ) {
+		static $cache = null;
+		if ( null === $cache ) {
+			$cache = get_option( 'usmd_uptime_ips' );
+			$cache = is_array( $cache ) ? $cache : array();
+		}
+		$host = strtolower( (string) wp_parse_url( $site->url, PHP_URL_HOST ) );
+		if ( '' === $host ) {
+			return 'site-' . (int) $site->id;
+		}
+		if ( isset( $cache[ $host ] ) && time() - (int) $cache[ $host ]['t'] < DAY_IN_SECONDS ) {
+			return $cache[ $host ]['ip'];
+		}
+		$ip             = filter_var( $host, FILTER_VALIDATE_IP ) ? $host : gethostbyname( $host );
+		$ip             = ( $ip && $ip !== $host || filter_var( $host, FILTER_VALIDATE_IP ) ) ? $ip : 'host-' . $host; // Unresolved: its own group.
+		$cache[ $host ] = array( 'ip' => $ip, 't' => time() );
+		update_option( 'usmd_uptime_ips', $cache, false );
+		return $ip;
+	}
+
 	private static function short_error( $msg, $timeout = self::TIMEOUT ) {
 		$msg = (string) $msg;
 		if ( preg_match( '/timed? ?out/i', $msg ) ) {
@@ -231,14 +284,29 @@ final class USMD_Monitor {
 		if ( ! get_option( 'usmd_uptime_since' ) ) {
 			update_option( 'usmd_uptime_since', time(), false ); // Uptime figures cover the time from here on.
 		}
-		$res = self::confirm( $sites, self::probe( $sites ) );
+		$now0  = time();
+		$known = self::states();
+		$check = array_values(
+			array_filter(
+				$sites,
+				static function ( $site ) use ( $known, $now0 ) {
+					$st = isset( $known[ (int) $site->id ] ) ? $known[ (int) $site->id ] : null;
+					// Down for over an hour: once every 15 minutes is enough to catch it coming back.
+					return ! ( $st && 'down' === $st['state'] && $now0 - (int) $st['since'] > self::DOWN_SLOW && $now0 - (int) $st['checked'] < self::DOWN_EVERY );
+				}
+			)
+		);
+		if ( ! $check ) {
+			return array();
+		}
+		$res = self::confirm( $check, self::probe( $check ), $known );
 		$failed = count( array_filter( $res, static function ( $r ) { return ! $r[0]; } ) );
 		$now    = time();
 		$all    = self::states();
 		$grace  = self::grace();
 
 		// Many sites failing at once: this dashboard's connection, not the sites.
-		if ( count( $sites ) >= 4 && $failed >= max( 3, (int) ceil( count( $sites ) * 0.5 ) ) ) {
+		if ( count( $check ) >= 4 && $failed >= max( 3, (int) ceil( count( $check ) * 0.5 ) ) ) {
 			update_option( self::OPT_NET, $now, false );
 			return array( 'network' => true );
 		}
@@ -313,13 +381,17 @@ final class USMD_Monitor {
 	 *    skips the theme and page building). If WordPress answers, the site is up
 	 *    and only its home page is slow or blocked; that is noted, not alerted.
 	 */
-	private static function confirm( array $sites, array $res ) {
+	private static function confirm( array $sites, array $res, array $known = array() ) {
 		$by_id = array();
 		foreach ( $sites as $s ) {
 			$by_id[ (int) $s->id ] = $s;
 		}
 		$failed = array();
 		foreach ( $res as $id => $r ) {
+			// Already known to be down: one plain check per run is enough; no extra requests to a struggling site.
+			if ( isset( $known[ $id ]['state'] ) && 'down' === $known[ $id ]['state'] ) {
+				continue;
+			}
 			if ( ! $r[0] && isset( $by_id[ $id ] ) ) {
 				$failed[ $id ] = $by_id[ $id ];
 			}

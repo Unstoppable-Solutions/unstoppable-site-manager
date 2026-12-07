@@ -4,7 +4,7 @@ Donate link: https://unstoppablesolutions.app/donate
 Tags: manage multiple sites, updates, maintenance, client reports, agency
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 0.27.1
+Stable tag: 0.27.2
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -113,6 +113,11 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 "Sent" in Site Manager means your mail server accepted the email, which does not prove it reached the inbox. When sending fails, the reason from WordPress's `wp_mail_failed` is shown with email addresses, passwords and login strings removed.
 
 == Changelog ==
+
+= 0.27.2 =
+* Improved: lighter on shared hosting. Uptime checks never request two sites on the same server at the same time, so a server hosting several of your client sites gets one check at a time instead of a burst every few minutes.
+* Improved: a site already marked down gets one plain check per run instead of a second look and a connector ping, and after an hour down it is checked every 15 minutes until it answers. Down and back-up alerts work as before.
+* Changed: expects Unstoppable Site Connector 0.12.2.
 
 = 0.27.1 =
 * Fixed: the PHP notice "Translation loading for the unstoppable-site-manager domain was triggered too early" on sites using a language other than English. It came from the uptime check's schedule label when another plugin asked for cron schedules early in loading.
@@ -338,6 +343,9 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 * Works with both Unstoppable Site Connector and the older FM Connector.
 
 == Upgrade Notice ==
+
+= 0.27.2 =
+Lighter uptime checks on shared hosting: one check per server at a time, and gentler checks for sites that are down.
 
 = 0.27.1 =
 Fixes a "translation loading triggered too early" PHP notice.
