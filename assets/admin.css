@@ -770,3 +770,8 @@ a.usmd-pill-admin { text-decoration: none; }
 .usmd-upd-sum { margin: 4px 0 0; }
 .usmd-upd-fail { color: var(--usmd-bad); }
 .usmd-upd-site strong, .usmd-upd-items strong { color: #1d2327; }
+
+/* Work notes: make editing a task obvious */
+.usmd-work-list li.is-editing { background: #f0f6fc; box-shadow: inset 3px 0 0 #2271b1; }
+.usmd-work-form.is-editing { border: 2px solid #2271b1; border-radius: 6px; padding: 12px 14px; background: #f6f9fc; }
+.usmd-work-form.is-editing h3 { color: #2271b1; }

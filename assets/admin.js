@@ -1263,6 +1263,17 @@
 
 	/* ---------- Report: work notes ---------- */
 	var workTitle = document.getElementById('usmd-work-title');
+	// Editing a task: bring the form into view and put the cursor in the task name, so the change is obvious.
+	var workEditing = document.querySelector('.usmd-work-form.is-editing');
+	if (workEditing && workTitle) {
+		// After load: the browser's jump to #usmd-work-form would otherwise take the focus back.
+		var focusWork = function () {
+			workEditing.scrollIntoView({ block: 'center' });
+			workTitle.focus({ preventScroll: true });
+			workTitle.setSelectionRange(workTitle.value.length, workTitle.value.length);
+		};
+		if (document.readyState === 'complete') { setTimeout(focusWork, 0); } else { window.addEventListener('load', function () { setTimeout(focusWork, 0); }); }
+	}
 	var workCount = document.getElementById('usmd-work-count');
 	if (workTitle && workCount) {
 		var countWork = function () { workCount.textContent = workTitle.value.length + ' / ' + workTitle.maxLength; };

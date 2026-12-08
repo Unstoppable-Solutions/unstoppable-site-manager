@@ -4,7 +4,7 @@ Donate link: https://unstoppablesolutions.app/donate
 Tags: manage multiple sites, updates, maintenance, client reports, agency
 Requires at least: 6.2
 Tested up to: 7.1
-Stable tag: 0.27.2
+Stable tag: 0.27.3
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -113,6 +113,9 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 "Sent" in Site Manager means your mail server accepted the email, which does not prove it reached the inbox. When sending fails, the reason from WordPress's `wp_mail_failed` is shown with email addresses, passwords and login strings removed.
 
 == Changelog ==
+
+= 0.27.3 =
+* Improved: editing a task in "Work you did this month" on the report page is now obvious. The task being edited is highlighted, the form is outlined with "Editing: <task name>", and the cursor goes straight into the task name. Before, clicking Edit reloaded the page with only a small heading change, so it looked like nothing happened.
 
 = 0.27.2 =
 * Improved: lighter on shared hosting. Uptime checks never request two sites on the same server at the same time, so a server hosting several of your client sites gets one check at a time instead of a burst every few minutes.
@@ -343,6 +346,9 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 * Works with both Unstoppable Site Connector and the older FM Connector.
 
 == Upgrade Notice ==
+
+= 0.27.3 =
+Editing a work task on the report page is now clearly shown.
 
 = 0.27.2 =
 Lighter uptime checks on shared hosting: one check per server at a time, and gentler checks for sites that are down.

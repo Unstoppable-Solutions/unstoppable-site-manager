@@ -228,11 +228,11 @@ final class USMD_Work {
 			<?php if ( $work ) : ?>
 				<ul class="usmd-work-list">
 					<?php foreach ( $work as $w ) : ?>
-						<li>
+						<li<?php echo ( $edit && $edit['id'] === $w['id'] ) ? ' class="is-editing"' : ''; ?>>
 							<span class="usmd-work-date"><?php echo esc_html( wp_date( 'M j', strtotime( $w['date'] . ' 12:00:00' ) ) ); ?></span>
 							<span class="usmd-work-text"><strong><?php echo esc_html( $w['title'] ); ?></strong><?php if ( $w['min'] ) : ?> <span class="usmd-work-time"><?php echo esc_html( self::fmt( $w['min'] ) ); ?></span><?php endif; ?><?php if ( '' !== $w['desc'] ) : ?><span><?php echo esc_html( $w['desc'] ); ?></span><?php endif; ?></span>
 							<span class="usmd-work-actions">
-								<a href="<?php echo esc_url( USMD_Admin::site_url( $site->id, array( 'view' => 'report', 'month' => $month, 'edit_work' => $w['id'] ) ) . '#usmd-work' ); ?>"><?php esc_html_e( 'Edit', 'unstoppable-site-manager' ); ?></a>
+								<a href="<?php echo esc_url( USMD_Admin::site_url( $site->id, array( 'view' => 'report', 'month' => $month, 'edit_work' => $w['id'] ) ) . '#usmd-work-form' ); ?>"><?php esc_html_e( 'Edit', 'unstoppable-site-manager' ); ?></a>
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="usmd-work-delete">
 									<input type="hidden" name="action" value="usmd_work_delete">
 									<input type="hidden" name="site" value="<?php echo (int) $site->id; ?>">
@@ -251,13 +251,22 @@ final class USMD_Work {
 				<p class="usmd-work-error"><?php echo esc_html( $error ); ?></p>
 			<?php endif; ?>
 
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="usmd-work-form">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="usmd-work-form<?php echo $edit ? ' is-editing' : ''; ?>" id="usmd-work-form">
 				<input type="hidden" name="action" value="usmd_work_save">
 				<input type="hidden" name="site" value="<?php echo (int) $site->id; ?>">
 				<input type="hidden" name="month" value="<?php echo esc_attr( $month ); ?>">
 				<input type="hidden" name="work_id" value="<?php echo $edit ? (int) $edit['id'] : 0; ?>">
 				<?php wp_nonce_field( 'usmd_work_save' ); ?>
-				<h3><?php echo $edit ? esc_html__( 'Edit task', 'unstoppable-site-manager' ) : esc_html__( 'Add a task', 'unstoppable-site-manager' ); ?></h3>
+				<?php if ( $edit ) : ?>
+					<h3>
+						<?php
+						/* translators: %s: task name. */
+						echo esc_html( sprintf( __( 'Editing: %s', 'unstoppable-site-manager' ), $edit['title'] ) );
+						?>
+					</h3>
+				<?php else : ?>
+					<h3><?php esc_html_e( 'Add a task', 'unstoppable-site-manager' ); ?></h3>
+				<?php endif; ?>
 				<div class="usmd-work-row">
 					<p class="usmd-work-title">
 						<label for="usmd-work-title"><?php esc_html_e( 'Task name', 'unstoppable-site-manager' ); ?> <span class="usmd-muted" id="usmd-work-count" aria-live="polite"></span></label>
