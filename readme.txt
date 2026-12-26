@@ -116,6 +116,7 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 
 = 0.27.3 =
 * Improved: editing a task in "Work you did this month" on the report page is now obvious. The task being edited is highlighted, the form is outlined with "Editing: <task name>", and the cursor goes straight into the task name. Before, clicking Edit reloaded the page with only a small heading change, so it looked like nothing happened.
+* Fixed: Retake screenshot now takes a fresh picture of the site. WordPress.com's screenshot service keeps its copy of a page for days, so after a redesign Retake kept showing the old design. Retake now asks for a new screenshot every time, and the automatic weekly screenshot gets a fresh one each week. This also gets past most page caches on the site.
 * Tested with WordPress 7.2.
 
 = 0.27.2 =
@@ -349,7 +350,7 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 == Upgrade Notice ==
 
 = 0.27.3 =
-Editing a work task on the report page is now clearly shown.
+Retake screenshot now captures the current design, and editing a work task on the report page is clearly shown.
 
 = 0.27.2 =
 Lighter uptime checks on shared hosting: one check per server at a time, and gentler checks for sites that are down.

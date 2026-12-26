@@ -96,7 +96,7 @@ final class USMD_Ajax {
 
 	public static function thumb() {
 		$site = self::site();
-		$r    = USMD_Thumbs::capture( $site->id, 1 );
+		$r    = USMD_Thumbs::capture( $site->id, 1, (string) time() ); // Retake: a fresh picture, not the service's stored one.
 		$site = USMD_Sites::get( $site->id );
 		if ( 'ok' === $r ) {
 			wp_send_json_success( array( 'url' => USMD_Thumbs::url( $site ), 'card' => USMD_Admin::card_html( $site ) ) );

@@ -561,7 +561,7 @@
 				if (shotBusy[panel.dataset.id]) { return; }
 				btn.disabled = true; btn.textContent = 'Taking…';
 				shotBusy[panel.dataset.id] = true;
-				captureInBrowser(panel).then(function () { delete shotBusy[panel.dataset.id]; btn.disabled = false; btn.textContent = 'Retake'; });
+				captureInBrowser(freshen(panel)).then(function () { delete shotBusy[panel.dataset.id]; btn.disabled = false; btn.textContent = 'Retake'; });
 				return;
 			}
 			btn.disabled = true; btn.textContent = 'Taking…';
@@ -922,6 +922,12 @@
 		});
 	}
 
+	/* Retake: ask the screenshot service for a new picture, not the copy it keeps of the page. */
+	function freshen(el) {
+		if (el && el.dataset.thumbFresh) { el.dataset.thumbSrc = el.dataset.thumbFresh.replace('FRESHMARK', Date.now().toString(36)); }
+		return el;
+	}
+
 	function takeShot(el) {
 		var live = el.classList.contains('usmd-card') ? (cardFor(el.dataset.id) || el) : el;
 		return live.dataset.thumbSrc ? captureInBrowser(live) : captureOnServer(live);
@@ -964,7 +970,7 @@
 		var btn = e.target.closest('.usmd-retake');
 		if (!btn) { return; }
 		e.preventDefault();
-		queueShots([cardFor(btn.dataset.site)]);
+		queueShots([freshen(cardFor(btn.dataset.site))]);
 	});
 
 	/* Take any due screenshots while the dashboard is open. */

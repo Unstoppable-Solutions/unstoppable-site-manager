@@ -28,7 +28,7 @@ final class USMD_Thumbs {
 	const MAX_BYTES = 8388608;
 
 	public static function hooks() {
-		add_action( 'usmd_thumb', array( __CLASS__, 'capture' ), 10, 2 );
+		add_action( 'usmd_thumb', array( __CLASS__, 'capture' ), 10, 3 );
 	}
 
 	/* ---------- settings ---------- */
@@ -43,20 +43,39 @@ final class USMD_Thumbs {
 		return 'mshots' === self::provider();
 	}
 
-	public static function mshots_url( $site_url ) {
-		return 'https://s0.wp.com/mshots/v1/' . rawurlencode( trailingslashit( $site_url ) ) . '?w=1280';
+	/**
+	 * The address to photograph. A marker in the query makes the screenshot service treat it as a new
+	 * page: mShots keeps its copy of an address for days, so without it a redesigned site keeps showing
+	 * the old picture. It also gets past most page caches on the site. The marker changes weekly for
+	 * automatic screenshots; Retake passes a new one every time.
+	 *
+	 * @param string      $site_url The site's address.
+	 * @param string|null $mark     Marker; null = this week's.
+	 */
+	public static function shot_target( $site_url, $mark = null ) {
+		$mark = null === $mark ? gmdate( 'oW' ) : (string) $mark;
+		return add_query_arg( 'usmd-shot', rawurlencode( $mark ), trailingslashit( $site_url ) );
 	}
 
-	public static function provider_url( $site_url ) {
+	public static function mshots_url( $site_url, $mark = null ) {
+		return 'https://s0.wp.com/mshots/v1/' . rawurlencode( self::shot_target( $site_url, $mark ) ) . '?w=1280';
+	}
+
+	/** mShots address with a placeholder the browser swaps for a new marker on Retake. */
+	public static function mshots_fresh_url( $site_url ) {
+		return self::mshots_url( $site_url, 'FRESHMARK' );
+	}
+
+	public static function provider_url( $site_url, $mark = null ) {
 		switch ( self::provider() ) {
 			case 'off':
 				return '';
 			case 'custom':
 				$s = USMD_Admin::settings();
 				$t = trim( (string) $s['thumb_template'] );
-				return ( '' === $t || false === strpos( $t, '{url}' ) ) ? '' : str_replace( '{url}', rawurlencode( $site_url ), $t );
+				return ( '' === $t || false === strpos( $t, '{url}' ) ) ? '' : str_replace( '{url}', rawurlencode( self::shot_target( $site_url, $mark ) ), $t );
 			default:
-				return self::mshots_url( $site_url );
+				return self::mshots_url( $site_url, $mark );
 		}
 	}
 
@@ -168,12 +187,12 @@ final class USMD_Thumbs {
 	 *
 	 * @return string 'ok', 'pending', 'off', or an error message (also stored on the site).
 	 */
-	public static function capture( $site_id, $attempt = 1 ) {
+	public static function capture( $site_id, $attempt = 1, $mark = null ) {
 		$site = USMD_Sites::get( $site_id );
 		if ( ! $site ) {
 			return 'Site not found.';
 		}
-		$src = self::provider_url( $site->url );
+		$src = self::provider_url( $site->url, $mark );
 		if ( '' === $src ) {
 			return 'off';
 		}
@@ -190,7 +209,7 @@ final class USMD_Thumbs {
 
 		$retryable = 'pending' === $result || in_array( $r['code'], array( 0, 429, 500, 502, 503, 504 ), true );
 		if ( $retryable && $attempt < self::MAX_TRIES ) {
-			wp_schedule_single_event( time() + self::RETRY * $attempt, 'usmd_thumb', array( (int) $site->id, $attempt + 1 ) );
+			wp_schedule_single_event( time() + self::RETRY * $attempt, 'usmd_thumb', null === $mark ? array( (int) $site->id, $attempt + 1 ) : array( (int) $site->id, $attempt + 1, (string) $mark ) );
 			return 'pending';
 		}
 		$message = 'pending' === $result ? 'The screenshot service never returned a finished screenshot.' : $result;

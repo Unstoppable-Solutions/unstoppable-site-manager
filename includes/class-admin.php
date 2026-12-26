@@ -237,6 +237,7 @@ final class USMD_Admin {
 			data-search="<?php echo esc_attr( strtolower( $site->name . ' ' . $site->url . ' ' . $client . ( $group ? ' ' . $group['name'] : '' ) ) ); ?>"
 			<?php if ( USMD_Thumbs::browser_mode() ) : ?>
 				data-thumb-src="<?php echo esc_url( USMD_Thumbs::mshots_url( $site->url ) ); ?>"
+				data-thumb-fresh="<?php echo esc_url( USMD_Thumbs::mshots_fresh_url( $site->url ) ); ?>"
 				data-thumb-due="<?php echo $thumb_due ? 1 : 0; ?>"
 			<?php endif; ?>>
 			<button type="button" class="usmd-star" data-site="<?php echo (int) $site->id; ?>"
@@ -1227,6 +1228,7 @@ final class USMD_Admin {
 						<?php if ( USMD_Thumbs::browser_mode() ) : ?>
 							data-id="<?php echo (int) $site->id; ?>"
 							data-thumb-src="<?php echo esc_url( USMD_Thumbs::mshots_url( $site->url ) ); ?>"
+							data-thumb-fresh="<?php echo esc_url( USMD_Thumbs::mshots_fresh_url( $site->url ) ); ?>"
 							data-thumb-due="<?php echo USMD_Thumbs::is_due( $site ) ? 1 : 0; ?>"
 						<?php endif; ?>>
 						<?php $thumb = USMD_Thumbs::url( $site ); ?>
