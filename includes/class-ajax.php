@@ -81,7 +81,7 @@ final class USMD_Ajax {
 			wp_send_json_error( array( 'message' => $results->get_error_message(), 'reason' => USMD_Update_Log::explain( $results->get_error_message() ), 'card' => $card ) );
 		}
 		$named = USMD_Update_Log::items( $before, $results );
-		USMD_Update_Log::record( $site->id, $named );
+		USMD_Update_Log::record( $site->id, $named, '', USMD_Client::$last_cache );
 
 		$counts = array( 'updated' => 0, 'up_to_date' => 0, 'failed' => 0 );
 		$errors = array();
@@ -91,7 +91,7 @@ final class USMD_Ajax {
 				$errors[] = $r['id'] . ': ' . ( isset( $r['error'] ) ? $r['error'] : 'failed' );
 			}
 		}
-		wp_send_json_success( array( 'counts' => $counts, 'errors' => $errors, 'results' => $results, 'items' => $named, 'card' => $card ) );
+		wp_send_json_success( array( 'counts' => $counts, 'errors' => $errors, 'results' => $results, 'items' => $named, 'cache' => USMD_Client::$last_cache, 'card' => $card ) );
 	}
 
 	public static function thumb() {

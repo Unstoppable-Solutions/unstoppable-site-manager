@@ -100,7 +100,7 @@ final class USMD_Update_Log {
 	}
 
 	/** Remember a site's last update (or why it couldn't run). */
-	public static function record( $site_id, array $items, $error = '' ) {
+	public static function record( $site_id, array $items, $error = '', array $cache = array() ) {
 		$all = get_option( self::OPT );
 		$all = is_array( $all ) ? $all : array();
 		$u   = wp_get_current_user();
@@ -110,6 +110,7 @@ final class USMD_Update_Log {
 			'items'  => $items,
 			'error'  => (string) $error,
 			'reason' => $error ? self::explain( $error ) : '',
+			'cache'  => $cache,
 		);
 		update_option( self::OPT, $all, false );
 	}
@@ -204,6 +205,14 @@ final class USMD_Update_Log {
 						</li>
 					<?php endforeach; ?>
 				</ul>
+				<?php if ( ! empty( $l['cache'] ) ) : ?>
+					<p class="usmd-upd-cache usmd-muted">
+						<?php
+						/* translators: %s: list of caches, e.g. "WP Rocket, Elementor CSS". */
+						echo esc_html( sprintf( __( 'Cache cleared afterwards: %s', 'unstoppable-site-manager' ), implode( ', ', $l['cache'] ) ) );
+						?>
+					</p>
+				<?php endif; ?>
 			<?php endif; ?>
 		</div>
 		<?php

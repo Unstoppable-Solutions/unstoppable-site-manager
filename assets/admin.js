@@ -81,7 +81,7 @@
 	}
 	function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 	/* One site's update results: a line per plugin, theme or WordPress, failures first with the reason and Try again. */
-	function updateBlock(siteId, name, items, siteError, reason) {
+	function updateBlock(siteId, name, items, siteError, reason, cache) {
 		var failed = (items || []).filter(function (i) { return i.result === 'failed'; });
 		var c = { updated: 0, failed: failed.length, up_to_date: 0 };
 		(items || []).forEach(function (i) { if (i.result === 'updated') { c.updated++; } if (i.result === 'up_to_date') { c.up_to_date++; } });
@@ -110,6 +110,7 @@
 			ul.appendChild(li);
 		});
 		if ((items || []).length) { block.appendChild(ul); }
+		if (cache && cache.length) { block.appendChild(el('p', 'usmd-upd-cache usmd-muted', 'Cache cleared afterwards: ' + cache.join(', '))); }
 		if (failed.length) {
 			var retry = el('button', 'button button-small usmd-update-retry', 'Try again (' + failed.length + ')');
 			retry.type = 'button';
@@ -172,10 +173,10 @@
 				var sitesEl = el('div', 'usmd-prog-sites'); sitesEl.hidden = true;
 				var tot = { updated: 0, failed: 0, up_to_date: 0, skipped: 0 };
 				[head, bar, nowEl, stats, probs, sitesEl].forEach(function (n) { root.appendChild(n); });
-				run.siteBlock = function (siteId, name, items, siteError, reason) {
+				run.siteBlock = function (siteId, name, items, siteError, reason, cache) {
 					sitesEl.hidden = false;
 					var old = sitesEl.querySelector('[data-site-block="' + siteId + '"]');
-					var block = updateBlock(siteId, name, items, siteError, reason);
+					var block = updateBlock(siteId, name, items, siteError, reason, cache);
 					if (old) { old.replaceWith(block); } else if (block.classList.contains('has-failed')) { sitesEl.insertBefore(block, sitesEl.firstChild); } else { sitesEl.appendChild(block); }
 				};
 
@@ -190,7 +191,7 @@
 					if (info) {
 						if (info.items) { info.items.forEach(function (i) { if (tot[i.result] !== undefined) { tot[i.result]++; } }); }
 						if (info.error) { tot.skipped++; }
-						run.siteBlock(info.site, name, info.items || [], info.error, info.reason);
+						run.siteBlock(info.site, name, info.items || [], info.error, info.reason, info.cache);
 					}
 					if (good) { run.ok++; } else {
 						run.bad++;
@@ -358,7 +359,7 @@
 					var ok = res && res.success && res.data;
 					var good = !!ok && !(res.data.counts && res.data.counts.failed);
 					var detail = !ok ? (res && res.data && res.data.message) || 'error' : (act === 'update' ? summarize(res) : updatesText(id));
-					var info = act === 'update' ? { site: id, items: ok && res.data.items ? res.data.items : [], error: ok ? '' : detail, reason: res && res.data && res.data.reason } : null;
+					var info = act === 'update' ? { site: id, items: ok && res.data.items ? res.data.items : [], error: ok ? '' : detail, reason: res && res.data && res.data.reason, cache: ok && res.data.cache ? res.data.cache : [] } : null;
 					run.result(name, good, detail, info);
 				} catch (err) {
 					try { run.result(name, false, 'error: ' + err.message); } catch (e2) { /* keep going */ }
@@ -1183,7 +1184,7 @@
 			if (b.dataset.inline === '1') {
 				var block = b.closest('[data-site-block]');
 				var ok = res && res.success && res.data;
-				var fresh = updateBlock(b.dataset.site, name, ok && res.data.items ? res.data.items : [], ok ? '' : ((res && res.data && res.data.message) || 'error'), res && res.data && res.data.reason);
+				var fresh = updateBlock(b.dataset.site, name, ok && res.data.items ? res.data.items : [], ok ? '' : ((res && res.data && res.data.message) || 'error'), res && res.data && res.data.reason, ok && res.data.cache ? res.data.cache : []);
 				if (block) { block.replaceWith(fresh); }
 				return;
 			}

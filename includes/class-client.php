@@ -326,6 +326,7 @@ final class USMD_Client {
 		if ( ! empty( $r['status'] ) ) {
 			USMD_Sites::store_status( $site->id, $r['status'] );
 		}
+		self::$last_cache = isset( $r['cache'] ) && is_array( $r['cache'] ) ? array_values( array_map( 'sanitize_text_field', array_filter( $r['cache'], 'is_string' ) ) ) : array();
 		self::sync_activity( $site );
 		return isset( $r['results'] ) ? $r['results'] : array();
 	}
@@ -334,7 +335,11 @@ final class USMD_Client {
 	 * @param array|null $items Null means "everything that has an update".
 	 * @return array|WP_Error Per-item results.
 	 */
+	/** Page caches the site cleared after the last update() call (Connector 0.13.0+). */
+	public static $last_cache = array();
+
 	public static function update( $site, $items = null ) {
+		self::$last_cache = array();
 		if ( null === $items ) {
 			$items  = array();
 			$status = USMD_Sites::status( $site );

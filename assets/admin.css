@@ -758,6 +758,7 @@ a.usmd-pill-admin { text-decoration: none; }
 .usmd-upd-items li { margin: 0; padding: 4px 0; border-bottom: 1px solid #f0f0f1; overflow-wrap: anywhere; }
 .usmd-upd-items li:last-child { border-bottom: 0; }
 .usmd-upd-mark { display: inline-block; width: 1.2em; font-weight: 700; }
+.usmd-upd-cache { margin: 6px 0 0; font-size: 12px; }
 .usmd-upd-items li.is-updated .usmd-upd-mark, .usmd-upd-site:not(.has-failed) > summary .usmd-upd-mark { color: var(--usmd-ok); }
 .usmd-upd-items li.is-failed .usmd-upd-mark, .usmd-upd-site.has-failed > summary .usmd-upd-mark { color: var(--usmd-bad); }
 .usmd-upd-items li.is-up_to_date { color: #646970; }

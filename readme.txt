@@ -4,7 +4,7 @@ Donate link: https://unstoppablesolutions.app/donate
 Tags: manage multiple sites, updates, maintenance, client reports, agency
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 0.27.3
+Stable tag: 0.27.4
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,10 +13,12 @@ Manage all your clients' WordPress sites from your own WordPress site: updates, 
 
 == Description ==
 
+https://youtu.be/axDHyTmPSJw
+
 Unstoppable Site Manager turns your own WordPress site into a dashboard for every client site you look after. Install it on your site, install the free [Unstoppable Site Connector](https://wordpress.org/plugins/unstoppable-site-connector/) on each client site, and pair them with a one-time key.
 
 * **Sites at a glance** – a card for every site with pending updates, WordPress and PHP versions, SSL expiry, when it last reported and, if you turn screenshots on, a picture of its home page. Tiles at the top count plugin, theme and WordPress updates across all sites. Star your most important sites to pin them to the top.
-* **Updates** – update one plugin on one site, everything on one site, or everything everywhere. Opening a site checks it for updates straight away.
+* **Updates** – update one plugin on one site, everything on one site, or everything everywhere. Opening a site checks it for updates straight away. Afterwards the site's page cache is emptied (WP Rocket, LiteSpeed Cache, W3 Total Cache and other common caches), and the results say which ones were cleared (needs Unstoppable Site Connector 0.13.0).
 * **Plugins** – one list of every plugin on every site. Activate, deactivate, update or delete across the sites you pick, or install new plugins from the WordPress.org directory, a URL or a ZIP you drop in.
 * **Vulnerability checks** (optional) – flags plugins, themes and WordPress versions with known security problems, using the free WPVulnerability database, with severity and the version that fixes each one.
 * **Maintenance mode and Coming soon** – from a site's page, show visitors a Maintenance page ("back soon", tells search engines it's temporary) or a Coming soon page (for a site that hasn't launched, kept out of search), with your own heading and message. Signed-in editors see the site as usual. Maintenance can switch off by itself after an hour or a day. Needs Unstoppable Site Connector 0.9.0.
@@ -113,6 +115,10 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 "Sent" in Site Manager means your mail server accepted the email, which does not prove it reached the inbox. When sending fails, the reason from WordPress's `wp_mail_failed` is shown with email addresses, passwords and login strings removed.
 
 == Changelog ==
+
+= 0.27.4 =
+* New: after an update, client sites with Unstoppable Site Connector 0.13.0 empty their page cache (WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, Elementor CSS and more). The update results and the site's Last update box say which caches were cleared.
+* New: a short video tour at the top of the plugin's page.
 
 = 0.27.3 =
 * Improved: editing a task in "Work you did this month" on the report page is now obvious. The task being edited is highlighted, the form is outlined with "Editing: <task name>", and the cursor goes straight into the task name. Before, clicking Edit reloaded the page with only a small heading change, so it looked like nothing happened.
@@ -348,6 +354,9 @@ Yes. These hooks run on the dashboard site when a report email goes out:
 * Works with both Unstoppable Site Connector and the older FM Connector.
 
 == Upgrade Notice ==
+
+= 0.27.4 =
+Shows which page caches a site cleared after updating (with Unstoppable Site Connector 0.13.0).
 
 = 0.27.3 =
 Retake screenshot now captures the current design, and editing a work task on the report page is clearly shown.
